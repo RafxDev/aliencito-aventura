@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10152f">
+    <title>Aliencito aventura, sí jaja</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        background: #10152f;
+        color: #f8f5ff;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        --lilac: #c7a4ff;
+        --mint: #92f5dc;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        background: linear-gradient(180deg, #171a36 0%, #10152f 48%, #13152e 100%);
+      }
+
+      .page {
+        width: min(100% - 32px, 620px);
+        margin: 0 auto;
+        padding: 28px 0 24px;
+      }
+
+      .topline {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 14px;
+      }
+
+      .badge {
+        padding: 7px 12px;
+        border: 1px solid #ffffff24;
+        border-radius: 99px;
+        background: #ffffff0c;
+        color: #e0d6ff;
+        font-size: 12px;
+        letter-spacing: .11em;
+        text-transform: uppercase;
+      }
+
+      header { text-align: center; }
+
+      h1 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2rem, 8vw, 3.25rem);
+        line-height: 1.05;
+        letter-spacing: -.055em;
+      }
+
+      h1 span { color: var(--mint); }
+
+      .intro {
+        margin: 12px auto 22px;
+        color: #c6c5df;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .game-card {
+        overflow: hidden;
+        border: 1px solid #ffffff24;
+        border-radius: 24px;
+        background: #171b39;
+        box-shadow: 0 18px 45px #07091870;
+      }
+
+      .hud {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 58px;
+        padding: 0 18px;
+      }
+
+      .hud-label {
+        color: #c9c5e3;
+        font-size: 13px;
+      }
+
+      .stars-count {
+        color: #ffe696;
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .game-frame {
+        position: relative;
+        overflow: hidden;
+        background: #222044;
+        line-height: 0;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        touch-action: manipulation;
+      }
+
+      .message {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        padding: 24px;
+        background: #11152f9c;
+        text-align: center;
+        line-height: 1.4;
+        backdrop-filter: blur(3px);
+      }
+
+      .message[hidden] { display: none; }
+      .message h2 { margin: 0 0 7px; font-size: clamp(1.4rem, 6vw, 2rem); }
+      .message p { max-width: 290px; margin: 0; color: #dedbf1; font-size: 14px; }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px 18px;
+      }
+
+      .hint {
+        color: #c2c0db;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      button {
+        min-height: 46px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #a5f8df, #78d8ee);
+        color: #14263a;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        box-shadow: 0 4px 12px #080d1d40;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: transform .15s ease, filter .15s ease;
+      }
+
+      button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+      button:active { transform: translateY(1px) scale(.98); }
+      button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+
+      .footer-note {
+        margin: 16px 0 0;
+        color: #aaa9c7;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      @media (max-width: 420px) {
+        .page { width: min(100% - 22px, 620px); padding-top: 21px; }
+        .intro { margin-bottom: 17px; font-size: 14px; }
+        .desktop-break { display: none; }
+        .game-card { border-radius: 20px; }
+        .hud { min-height: 50px; padding: 0 14px; }
+        .controls { padding: 13px 14px 15px; }
+        button { padding: 0 16px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="topline"><span class="badge">minijuego espacial</span></div>
+      <header>
+        <h1>Aliencito aventura,<br><span>sí jaja</span></h1>
+        <p class="intro">Un gato alien rinitico azul salió a juntar estrellas.</p>
+      </header>
+
+      <section class="game-card" aria-label="Minijuego del gatito alien">
+        <div class="hud">
+          <span class="hud-label" id="status" aria-live="polite">Misión: juntar 17 estrellas</span>
+          <span class="stars-count" id="score">★ 0 / 17</span>
+        </div>
+        <div class="game-frame">
+          <canvas id="game" width="720" height="420" aria-label="Toca o presiona espacio para saltar"></canvas>
+          <div class="message" id="message">
+            <h2 id="message-title">¿Le damos?</h2>
+            <p id="message-text">Salta las roquitas y junta 17 estrellas.</p>
+          </div>
+        </div>
+        <div class="controls">
+          <span class="hint" id="hint">Toca el juego o pulsa espacio<br>para saltar las roquitas.</span>
+          <button id="play" type="button">Jugar 🚀</button>
+        </div>
+      </section>
+      <p class="footer-note">Hecho con amor por un gato fósil andante (sí, estoy viejo xd)</p>
+    </main>
+
+    <script>
+      (() => {
+        const canvas = document.querySelector("#game");
+        const ctx = canvas.getContext("2d");
+        const scoreLabel = document.querySelector("#score");
+        const statusLabel = document.querySelector("#status");
+        const message = document.querySelector("#message");
+        const messageTitle = document.querySelector("#message-title");
+        const messageText = document.querySelector("#message-text");
+        const playButton = document.querySelector("#play");
+        const hint = document.querySelector("#hint");
+
+        const width = canvas.width;
+        const height = canvas.height;
+        const ground = 340;
+        const levelCount = 3;
+        const targetStars = 17;
+        const gravity = 1450;
+        const jumpVelocity = -590;
+        let running = false;
+        let animationFrame = 0;
+        let idleAnimationFrame = 0;
+        let lastTime = 0;
+        let elapsed = 0;
+        let level = 1;
+        let transitioning = false;
+        let restartSameLevel = false;
+        let transitionTimeout = 0;
+        let score = 0;
+        let speed = 225;
+        let nextObstacle = 500;
+        let nextStar = 280;
+        let world = 0;
+        let obstacles = [];
+        let stars = [];
+        let jumpY = 0;
+        let jumpSpeed = 0;
+
+        const skyDots = Array.from({ length: 45 }, (_, i) => ({
+          x: (i * 137 + 29) % width,
+          y: (i * 71 + 18) % 258,
+          r: i % 5 === 0 ? 2 : 1,
+          phase: i * .7
+        }));
+
+        function drawBackground() {
+          const sky = ctx.createLinearGradient(0, 0, 0, height);
+          if (level === 1) {
+            sky.addColorStop(0, "#26234e");
+            sky.addColorStop(.68, "#34305e");
+            sky.addColorStop(1, "#514071");
+          } else if (level === 2) {
+            sky.addColorStop(0, "#101a3a");
+            sky.addColorStop(.62, "#35496c");
+            sky.addColorStop(1, "#8b7894");
+          } else {
+            sky.addColorStop(0, "#382533");
+            sky.addColorStop(.58, "#9a5140");
+            sky.addColorStop(1, "#d27a4b");
+          }
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, width, height);
+
+          skyDots.forEach((dot) => {
+            ctx.globalAlpha = level === 3 ? .25 : .45 + Math.sin(elapsed * 2 + dot.phase) * .25;
+            ctx.fillStyle = level === 3 ? "#ffc08a" : "#fff4d6";
+            ctx.beginPath();
+            ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+
+          if (level === 2) {
+            ctx.fillStyle = "#f4efcf";
+            ctx.beginPath();
+            ctx.arc(555, 91, 31, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#dcdcbf";
+            ctx.beginPath();
+            ctx.arc(545, 82, 4, 0, Math.PI * 2);
+            ctx.arc(566, 101, 3, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (level === 3) {
+            ctx.fillStyle = "#e98a4d";
+            ctx.beginPath();
+            ctx.arc(555, 107, 39, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#bc6245";
+            ctx.beginPath();
+            ctx.arc(543, 96, 5, 0, Math.PI * 2);
+            ctx.arc(568, 119, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (level === 2) {
+            ctx.fillStyle = "#293a5c";
+            ctx.beginPath();
+            ctx.moveTo(0, 304);
+            ctx.lineTo(82, 242);
+            ctx.lineTo(151, 286);
+            ctx.lineTo(245, 222);
+            ctx.lineTo(331, 293);
+            ctx.lineTo(442, 234);
+            ctx.lineTo(538, 289);
+            ctx.lineTo(637, 229);
+            ctx.lineTo(width, 286);
+            ctx.lineTo(width, ground);
+            ctx.lineTo(0, ground);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.fillStyle = level === 1 ? "#554577" : level === 2 ? "#344662" : "#603a3a";
+          ctx.beginPath();
+          ctx.moveTo(0, 304);
+          if (level === 3) {
+            for (let x = 0; x <= width; x += 90) {
+              ctx.lineTo(x + 35, 274 + Math.sin(x * .02) * 18);
+              ctx.lineTo(x + 70, 296);
+            }
+          } else {
+            for (let x = 0; x <= width; x += 90) {
+              const hillHeight = level === 2 ? 253 : 266;
+              ctx.quadraticCurveTo(x + 45, hillHeight + Math.sin(x * .02) * 12, x + 90, 304);
+            }
+          }
+          ctx.lineTo(width, ground);
+          ctx.lineTo(0, ground);
+          ctx.fill();
+
+          if (level === 2) {
+            const reflectionScroll = world * .08;
+            const reflectionOffset = reflectionScroll % 120;
+            const firstReflection = Math.floor(reflectionScroll / 120);
+            const water = ctx.createLinearGradient(0, 304, 0, ground);
+            water.addColorStop(0, "#355776");
+            water.addColorStop(1, "#1d394d");
+            ctx.fillStyle = water;
+            ctx.fillRect(0, 304, width, ground - 304);
+            ctx.fillStyle = "#9bc5cc";
+            for (let x = -reflectionOffset, i = 0; x < width; x += 120, i++) {
+              const reflectionIndex = firstReflection + i;
+              ctx.globalAlpha = .25 + (reflectionIndex % 3) * .06;
+              ctx.beginPath();
+              ctx.ellipse(x + 24, 312 + (reflectionIndex % 4) * 6, 18 + (reflectionIndex % 3) * 5, 1.2, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          if (level === 2 || level === 3) {
+            const sceneryScroll = world * .18;
+            const sceneryOffset = sceneryScroll % 94;
+            const firstScenery = Math.floor(sceneryScroll / 94);
+            for (let x = -sceneryOffset, i = 0; x < width + 40; x += 94, i++) {
+              const sceneryIndex = firstScenery + i;
+              if (level === 2) {
+                const base = 308 + Math.sin(sceneryIndex * 2) * 5;
+                ctx.fillStyle = "#20364a";
+                ctx.beginPath();
+                ctx.moveTo(x, base);
+                ctx.lineTo(x + 14, base - 37 - (sceneryIndex % 3) * 9);
+                ctx.lineTo(x + 28, base);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = "#29465a";
+                ctx.beginPath();
+                ctx.moveTo(x + 3, base - 12);
+                ctx.lineTo(x + 14, base - 48 - (sceneryIndex % 3) * 9);
+                ctx.lineTo(x + 25, base - 12);
+                ctx.closePath();
+                ctx.fill();
+              } else if (sceneryIndex % 2 === 0) {
+                ctx.strokeStyle = "#493235";
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(x + 15, 315);
+                ctx.lineTo(x + 15, 280);
+                ctx.lineTo(x + 4, 267);
+                ctx.moveTo(x + 15, 288);
+                ctx.lineTo(x + 29, 276);
+                ctx.stroke();
+              }
+            }
+          }
+
+          ctx.fillStyle = level === 1 ? "#312d52" : level === 2 ? "#1c303a" : "#302629";
+          ctx.fillRect(0, ground, width, height - ground);
+          ctx.fillStyle = level === 1 ? "#7de6c3" : level === 2 ? "#8dc7ad" : "#c96c4c";
+          ctx.fillRect(0, ground, width, 5);
+          ctx.fillStyle = level === 1 ? "#71608e" : level === 2 ? "#4e6a62" : "#624044";
+          const offset = world % 72;
+          for (let x = -offset; x < width; x += 72) {
+            ctx.beginPath();
+            ctx.ellipse(x + 20, ground + 29, 12, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (level === 3) {
+            ctx.strokeStyle = "#d8764d";
+            ctx.lineWidth = 2;
+            for (let x = -(world % 150); x < width; x += 150) {
+              ctx.beginPath();
+              ctx.moveTo(x + 24, ground + 9);
+              ctx.lineTo(x + 35, ground + 20);
+              ctx.lineTo(x + 29, ground + 31);
+              ctx.stroke();
+            }
+          }
+        }
+
+        function drawStar(x, y, radius, rotation = 0) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rotation);
+          ctx.fillStyle = "#ffe68a";
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const angle = -Math.PI / 2 + i * Math.PI / 5;
+            const r = i % 2 === 0 ? radius : radius * .45;
+            ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+          }
+          ctx.closePath();
+          ctx.shadowColor = "#ffdc70";
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function drawCat() {
+          const x = 118;
+          const grounded = running && jumpY === 0;
+          const gait = grounded ? Math.sin(elapsed * 17) : 0;
+          const bob = grounded ? Math.abs(Math.sin(elapsed * 17)) * 2 : Math.sin(elapsed * 2.5) * 1.2;
+          const jumpTilt = jumpY < 0 ? (jumpSpeed < 0 ? .08 : -.05) : 0;
+          const antennaSway = Math.sin(elapsed * 8) * (grounded ? 2.5 : 1.4);
+          const tailWag = Math.sin(elapsed * 8) * (grounded ? 5 : 3);
+          const blink = elapsed % 4.1 > 3.96 ? .2 : 1;
+          const leftPawLift = grounded ? Math.max(0, gait) * 3 : jumpY < 0 ? 3 : 0;
+          const rightPawLift = grounded ? Math.max(0, -gait) * 3 : jumpY < 0 ? 3 : 0;
+
+          ctx.save();
+          ctx.translate(x, ground - 43 + jumpY + bob);
+          ctx.rotate(jumpTilt);
+          ctx.lineCap = "round";
+
+          ctx.strokeStyle = "#55b9f1";
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(-10, -37);
+          ctx.quadraticCurveTo(-12 + antennaSway, -57, -15 + antennaSway, -74);
+          ctx.moveTo(10, -37);
+          ctx.quadraticCurveTo(12 - antennaSway, -59, 15 - antennaSway, -76);
+          ctx.stroke();
+
+          const bulb = (antennaX, antennaY) => {
+            ctx.fillStyle = "#69c9f5";
+            ctx.beginPath();
+            ctx.arc(antennaX, antennaY, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#b1eaff";
+            ctx.beginPath();
+            ctx.arc(antennaX - 2, antennaY - 2, 2, 0, Math.PI * 2);
+            ctx.fill();
+          };
+          bulb(-15 + antennaSway, -77);
+          bulb(15 - antennaSway, -79);
+
+          const fur = ctx.createRadialGradient(-12, -22, 4, 0, -10, 47);
+          fur.addColorStop(0, "#70d5ff");
+          fur.addColorStop(1, "#258bd8");
+
+          ctx.strokeStyle = "#48a9e8";
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.moveTo(19, 19);
+          ctx.bezierCurveTo(46, 19 + tailWag, 42 + tailWag, -8, 29 + tailWag, -2);
+          ctx.bezierCurveTo(23 + tailWag, 1, 27 + tailWag, 9, 32 + tailWag, 5);
+          ctx.stroke();
+
+          ctx.fillStyle = fur;
+          ctx.beginPath();
+          ctx.ellipse(0, 17, 24, 24, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#79d7fa";
+          ctx.beginPath();
+          ctx.ellipse(-12 + gait * 2, 37 - leftPawLift, 12, 6, -.08, 0, Math.PI * 2);
+          ctx.ellipse(12 - gait * 2, 37 - rightPawLift, 12, 6, .08, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#318acb";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-15 + gait * 2, 38 - leftPawLift);
+          ctx.lineTo(-14 + gait * 2, 41 - leftPawLift);
+          ctx.moveTo(-9 + gait * 2, 38 - leftPawLift);
+          ctx.lineTo(-8 + gait * 2, 41 - leftPawLift);
+          ctx.moveTo(9 - gait * 2, 38 - rightPawLift);
+          ctx.lineTo(8 - gait * 2, 41 - rightPawLift);
+          ctx.moveTo(15 - gait * 2, 38 - rightPawLift);
+          ctx.lineTo(14 - gait * 2, 41 - rightPawLift);
+          ctx.stroke();
+
+          ctx.fillStyle = fur;
+          ctx.beginPath();
+          ctx.moveTo(-27, -29);
+          ctx.quadraticCurveTo(-34, -34, -32, -58);
+          ctx.quadraticCurveTo(-31, -64, -26, -59);
+          ctx.lineTo(-8, -39);
+          ctx.quadraticCurveTo(0, -42, 8, -39);
+          ctx.lineTo(27, -60);
+          ctx.quadraticCurveTo(32, -65, 33, -57);
+          ctx.quadraticCurveTo(35, -37, 27, -27);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#83dcfb";
+          ctx.beginPath();
+          ctx.moveTo(-28, -37);
+          ctx.lineTo(-30, -55);
+          ctx.lineTo(-17, -40);
+          ctx.closePath();
+          ctx.moveTo(16, -40);
+          ctx.lineTo(30, -56);
+          ctx.lineTo(29, -36);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = fur;
+          ctx.beginPath();
+          for (let i = 0; i < 64; i++) {
+            const angle = (i / 64) * Math.PI * 2;
+            const roughness = Math.sin(i * 2.7) * 2.8 + Math.cos(i * 4.1) * 1.8;
+            const radius = 33 + roughness;
+            const px = Math.cos(angle) * radius;
+            const py = -12 + Math.sin(angle) * radius;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#8de0ff";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let i = 0; i < 48; i++) {
+            const angle = (i / 48) * Math.PI * 2;
+            const radius = 32 + Math.sin(i * 2.7) * 2.8 + Math.cos(i * 4.1) * 1.8;
+            ctx.moveTo(Math.cos(angle) * radius, -12 + Math.sin(angle) * radius);
+            ctx.lineTo(Math.cos(angle) * (radius + 4), -12 + Math.sin(angle) * (radius + 4));
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = "#142743";
+          ctx.beginPath();
+          ctx.ellipse(-12, -14, 8, 3.5 * blink, -.12, 0, Math.PI * 2);
+          ctx.ellipse(12, -14, 8, 3.5 * blink, .12, 0, Math.PI * 2);
+          ctx.fill();
+          if (blink > .8) {
+            ctx.fillStyle = "#d7f5ff";
+            ctx.beginPath();
+            ctx.arc(-14, -15, 1.3, 0, Math.PI * 2);
+            ctx.arc(10, -15, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = "rgba(255, 255, 255, .06)";
+          ctx.beginPath();
+          ctx.ellipse(-12, -14, 11, 11.5, -.05, 0, Math.PI * 2);
+          ctx.ellipse(12, -14, 11, 11.5, .05, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#202b39";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(-12, -14, 11.5, 12, -.05, 0, Math.PI * 2);
+          ctx.ellipse(12, -14, 11.5, 12, .05, 0, Math.PI * 2);
+          ctx.moveTo(-1, -14);
+          ctx.quadraticCurveTo(0, -17, 1, -14);
+          ctx.moveTo(-23, -14);
+          ctx.lineTo(-36, -11);
+          ctx.moveTo(23, -14);
+          ctx.lineTo(36, -11);
+          ctx.stroke();
+
+          ctx.fillStyle = "#efa7d6";
+          ctx.beginPath();
+          ctx.moveTo(24, -38);
+          ctx.quadraticCurveTo(15, -48, 12, -42);
+          ctx.quadraticCurveTo(12, -36, 22, -35);
+          ctx.moveTo(25, -38);
+          ctx.quadraticCurveTo(33, -48, 38, -42);
+          ctx.quadraticCurveTo(38, -36, 27, -35);
+          ctx.fill();
+          ctx.fillStyle = "#ffd0ec";
+          ctx.beginPath();
+          ctx.arc(24, -36.5, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#2778b5";
+          ctx.beginPath();
+          ctx.ellipse(0, -5, 2.5, 1.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#142743";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -3);
+          ctx.quadraticCurveTo(-2, 1, -5, -1);
+          ctx.moveTo(0, -3);
+          ctx.quadraticCurveTo(2, 1, 5, -1);
+          ctx.moveTo(-20, -5);
+          ctx.lineTo(-34, -8);
+          ctx.moveTo(-20, 0);
+          ctx.lineTo(-35, 1);
+          ctx.moveTo(20, -5);
+          ctx.lineTo(34, -8);
+          ctx.moveTo(20, 0);
+          ctx.lineTo(35, 1);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawObstacle(obstacle) {
+          const x = obstacle.x - world;
+          if (x < -60 || x > width + 60) return;
+          if (obstacle.type === "mandarin") {
+            ctx.save();
+            ctx.translate(x, ground - 18);
+            const peel = ctx.createRadialGradient(-7, -9, 2, 0, 0, 24);
+            peel.addColorStop(0, "#ffd36f");
+            peel.addColorStop(.65, "#ff9b3d");
+            peel.addColorStop(1, "#db5d32");
+            ctx.fillStyle = peel;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 19, 17, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#6ac77a";
+            ctx.beginPath();
+            ctx.ellipse(7, -20, 8, 3.5, -.45, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#628d4d";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -15);
+            ctx.lineTo(1, -20);
+            ctx.stroke();
+            ctx.fillStyle = "#ffe6a4";
+            ctx.beginPath();
+            ctx.arc(-7, -6, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            return;
+          }
+
+          ctx.fillStyle = "#a58ac6";
+          ctx.beginPath();
+          ctx.moveTo(x - 19, ground);
+          ctx.lineTo(x - 15, ground - 25);
+          ctx.lineTo(x - 2, ground - 38);
+          ctx.lineTo(x + 5, ground - 19);
+          ctx.lineTo(x + 17, ground - 29);
+          ctx.lineTo(x + 23, ground);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#d7b7ef";
+          ctx.beginPath();
+          ctx.arc(x - 4, ground - 17, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function draw() {
+          drawBackground();
+          stars.forEach((star) => {
+            if (!star.taken) {
+              const x = star.x - world;
+              if (x > -30 && x < width + 30) drawStar(x, star.y + Math.sin(elapsed * 4 + star.phase) * 4, 12, elapsed * .8);
+            }
+          });
+          obstacles.forEach(drawObstacle);
+          drawCat();
+        }
+
+        function update(dt) {
+          elapsed += dt;
+          world += speed * dt;
+          const levelSpeed = 225 + (level - 1) * 34;
+          speed = Math.min(levelSpeed + 85, levelSpeed + elapsed * .6 + score * 5);
+
+          if (jumpY < 0 || jumpSpeed < 0) {
+            jumpSpeed += gravity * dt;
+            jumpY += jumpSpeed * dt;
+            if (jumpY >= 0) {
+              jumpY = 0;
+              jumpSpeed = 0;
+            }
+          }
+
+          while (nextObstacle - world < width + 100) {
+            obstacles.push({
+              x: nextObstacle,
+              type: Math.random() < .4 ? "mandarin" : "rock"
+            });
+            nextObstacle += 340 + Math.random() * 110;
+          }
+          while (nextStar - world < width + 100) {
+            const isHigh = Math.random() < .82;
+            stars.push({
+              x: nextStar,
+              y: ground - (isHigh ? 112 + Math.random() * 23 : 88 + Math.random() * 16),
+              phase: Math.random() * Math.PI * 2,
+              taken: false
+            });
+            nextStar += 190 + Math.random() * 115;
+          }
+
+          const catX = 118;
+          const catBottom = ground - 4 + jumpY;
+          for (const obstacle of obstacles) {
+            const obstacleX = obstacle.x - world;
+            if (obstacleX > catX - 37 && obstacleX < catX + 30 && catBottom > ground - 31) {
+              finish(false);
+              return;
+            }
+          }
+
+          for (const star of stars) {
+            const starX = star.x - world;
+            const starY = star.y + Math.sin(elapsed * 4 + star.phase) * 4;
+            if (!star.taken && Math.abs(starX - catX) < 48 && Math.abs(starY - (ground - 48 + jumpY)) < 70) {
+              star.taken = true;
+              score++;
+              scoreLabel.textContent = `★ ${score} / ${targetStars}`;
+              if (score >= targetStars) {
+                finish(true);
+                return;
+              }
+            }
+          }
+
+          obstacles = obstacles.filter((item) => item.x - world > -60);
+          stars = stars.filter((item) => item.x - world > -40 && !item.taken);
+        }
+
+        function loop(now) {
+          if (!running) return;
+          const dt = Math.min((now - lastTime) / 1000, .04);
+          lastTime = now;
+          update(dt);
+          draw();
+          if (running) animationFrame = requestAnimationFrame(loop);
+        }
+
+        function idleLoop(now) {
+          if (running) return;
+          const dt = Math.min((now - lastTime) / 1000, .04);
+          lastTime = now;
+          elapsed += dt;
+          draw();
+          idleAnimationFrame = requestAnimationFrame(idleLoop);
+        }
+
+        function beginLevel() {
+          window.clearTimeout(transitionTimeout);
+          transitionTimeout = 0;
+          cancelAnimationFrame(animationFrame);
+          cancelAnimationFrame(idleAnimationFrame);
+          transitioning = false;
+          restartSameLevel = false;
+          running = true;
+          elapsed = 0;
+          score = 0;
+          speed = 225 + (level - 1) * 34;
+          world = 0;
+          nextObstacle = 500;
+          nextStar = 280;
+          obstacles = [];
+          stars = [];
+          jumpY = 0;
+          jumpSpeed = 0;
+          scoreLabel.textContent = `★ 0 / ${targetStars}`;
+          statusLabel.textContent = `Nivel ${level} de ${levelCount} · junta ${targetStars} estrellas`;
+          message.hidden = true;
+          playButton.textContent = "Saltar ✨";
+          hint.innerHTML = "Toca el juego o pulsa espacio<br>para saltar las roquitas.";
+          lastTime = performance.now();
+          animationFrame = requestAnimationFrame(loop);
+        }
+
+        function start() {
+          level = 1;
+          beginLevel();
+        }
+
+        function advanceLevel() {
+          if (!transitioning) return;
+          level++;
+          beginLevel();
+        }
+
+        function finish(won) {
+          running = false;
+          const crashLines = [
+            "Dura más comiéndose una mandarina que manteniendo vivo al alien",
+            "Se murió, los odio a todos",
+            "Se estampó pon pon, bueno ya chiste de mrda perdón jskjs"
+          ];
+          if (won && level < levelCount) {
+            const prizes = [
+              "Te ganaste una mandarina y un paseo espacial exprés 🍊🚀",
+              "Te ganaste una merienda espacial exprés 🍊"
+            ];
+            transitioning = true;
+            messageTitle.textContent = `¡Nivel ${level} superado!`;
+            messageText.textContent = prizes[level - 1];
+            statusLabel.textContent = `Nivel ${level} completado`;
+            playButton.textContent = "Siguiente nivel →";
+            hint.textContent = "La aventura sigue en un momento...";
+            message.hidden = false;
+            draw();
+            lastTime = performance.now();
+            idleAnimationFrame = requestAnimationFrame(idleLoop);
+            window.clearTimeout(transitionTimeout);
+            transitionTimeout = window.setTimeout(advanceLevel, 2800);
+          } else if (won) {
+            restartSameLevel = false;
+            messageTitle.textContent = "¡Superaste los 3 niveles, dormilona!";
+            messageText.textContent = "Te ganaste un abrazo, si aceptas 🫂";
+            statusLabel.textContent = "¡Juego completado!";
+            playButton.textContent = "Jugar otra vez ↻";
+            hint.textContent = "Fin de la aventura.";
+            message.hidden = false;
+            draw();
+            lastTime = performance.now();
+            idleAnimationFrame = requestAnimationFrame(idleLoop);
+          } else {
+            restartSameLevel = true;
+            messageTitle.textContent = "¡Choque alienígena!";
+            messageText.textContent = crashLines[Math.floor(Math.random() * crashLines.length)];
+            statusLabel.textContent = "Fin de la aventura";
+            playButton.textContent = "¡Otra vez! 🚀";
+            hint.textContent = "Un saltito a tiempo y listo.";
+            message.hidden = false;
+            draw();
+            lastTime = performance.now();
+            idleAnimationFrame = requestAnimationFrame(idleLoop);
+          }
+        }
+
+        function jump() {
+          if (running && jumpY === 0) jumpSpeed = jumpVelocity;
+        }
+
+        playButton.addEventListener("click", () => {
+          if (transitioning) advanceLevel();
+          else if (!running && restartSameLevel) beginLevel();
+          else if (!running) start();
+          else jump();
+        });
+        canvas.addEventListener("pointerdown", jump);
+        window.addEventListener("keydown", (event) => {
+          if (event.code === "Space" || event.code === "ArrowUp") {
+            event.preventDefault();
+            jump();
+          }
+          if (event.code === "Enter" && !running) {
+            if (transitioning) advanceLevel();
+            else if (restartSameLevel) beginLevel();
+            else start();
+          }
+        });
+
+        lastTime = performance.now();
+        idleAnimationFrame = requestAnimationFrame(idleLoop);
+      })();
+    </script>
+  </body>
+</html>
