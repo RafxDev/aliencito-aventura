@@ -107,7 +107,7 @@
         display: block;
         width: 100%;
         height: auto;
-        touch-action: manipulation;
+        touch-action: none;
       }
 
       .message {
@@ -134,6 +134,9 @@
         gap: 12px;
         padding: 16px 18px 18px;
       }
+
+      .controls.is-playing { grid-template-columns: 1fr; }
+      .controls.is-playing .hint { text-align: center; }
 
       .hint {
         color: #c2c0db;
@@ -197,14 +200,14 @@
           <span class="stars-count" id="score">★ 0 / 17</span>
         </div>
         <div class="game-frame">
-          <canvas id="game" width="720" height="420" aria-label="Toca o presiona espacio para saltar"></canvas>
+          <canvas id="game" width="720" height="450" aria-label="Toca el escenario para saltar"></canvas>
           <div class="message" id="message">
             <h2 id="message-title">¿Le damos?</h2>
             <p id="message-text">Salta las roquitas y junta 17 estrellas.</p>
           </div>
         </div>
         <div class="controls">
-          <span class="hint" id="hint">Toca el juego o pulsa espacio<br>para saltar las roquitas.</span>
+          <span class="hint" id="hint">Toca el escenario para saltar.</span>
           <button id="play" type="button">Jugar 🚀</button>
         </div>
       </section>
@@ -221,11 +224,12 @@
         const messageTitle = document.querySelector("#message-title");
         const messageText = document.querySelector("#message-text");
         const playButton = document.querySelector("#play");
+        const controls = document.querySelector(".controls");
         const hint = document.querySelector("#hint");
 
         const width = canvas.width;
         const height = canvas.height;
-        const ground = 340;
+        const ground = 360;
         const levelCount = 3;
         const targetStars = 17;
         const gravity = 1450;
@@ -308,7 +312,7 @@
           if (level === 2) {
             ctx.fillStyle = "#293a5c";
             ctx.beginPath();
-            ctx.moveTo(0, 304);
+            ctx.moveTo(0, ground - 36);
             ctx.lineTo(82, 242);
             ctx.lineTo(151, 286);
             ctx.lineTo(245, 222);
@@ -325,16 +329,16 @@
 
           ctx.fillStyle = level === 1 ? "#554577" : level === 2 ? "#344662" : "#603a3a";
           ctx.beginPath();
-          ctx.moveTo(0, 304);
+          ctx.moveTo(0, ground - 36);
           if (level === 3) {
             for (let x = 0; x <= width; x += 90) {
-              ctx.lineTo(x + 35, 274 + Math.sin(x * .02) * 18);
-              ctx.lineTo(x + 70, 296);
+              ctx.lineTo(x + 35, ground - 66 + Math.sin(x * .02) * 18);
+              ctx.lineTo(x + 70, ground - 44);
             }
           } else {
             for (let x = 0; x <= width; x += 90) {
-              const hillHeight = level === 2 ? 253 : 266;
-              ctx.quadraticCurveTo(x + 45, hillHeight + Math.sin(x * .02) * 12, x + 90, 304);
+              const hillHeight = level === 2 ? ground - 87 : ground - 74;
+              ctx.quadraticCurveTo(x + 45, hillHeight + Math.sin(x * .02) * 12, x + 90, ground - 36);
             }
           }
           ctx.lineTo(width, ground);
@@ -345,17 +349,17 @@
             const reflectionScroll = world * .08;
             const reflectionOffset = reflectionScroll % 120;
             const firstReflection = Math.floor(reflectionScroll / 120);
-            const water = ctx.createLinearGradient(0, 304, 0, ground);
+            const water = ctx.createLinearGradient(0, ground - 36, 0, ground);
             water.addColorStop(0, "#355776");
             water.addColorStop(1, "#1d394d");
             ctx.fillStyle = water;
-            ctx.fillRect(0, 304, width, ground - 304);
+            ctx.fillRect(0, ground - 36, width, 36);
             ctx.fillStyle = "#9bc5cc";
             for (let x = -reflectionOffset, i = 0; x < width; x += 120, i++) {
               const reflectionIndex = firstReflection + i;
               ctx.globalAlpha = .25 + (reflectionIndex % 3) * .06;
               ctx.beginPath();
-              ctx.ellipse(x + 24, 312 + (reflectionIndex % 4) * 6, 18 + (reflectionIndex % 3) * 5, 1.2, 0, 0, Math.PI * 2);
+              ctx.ellipse(x + 24, ground - 28 + (reflectionIndex % 4) * 6, 18 + (reflectionIndex % 3) * 5, 1.2, 0, 0, Math.PI * 2);
               ctx.fill();
             }
             ctx.globalAlpha = 1;
@@ -368,7 +372,7 @@
             for (let x = -sceneryOffset, i = 0; x < width + 40; x += 94, i++) {
               const sceneryIndex = firstScenery + i;
               if (level === 2) {
-                const base = 308 + Math.sin(sceneryIndex * 2) * 5;
+                const base = ground - 32 + Math.sin(sceneryIndex * 2) * 5;
                 ctx.fillStyle = "#20364a";
                 ctx.beginPath();
                 ctx.moveTo(x, base);
@@ -387,11 +391,11 @@
                 ctx.strokeStyle = "#493235";
                 ctx.lineWidth = 7;
                 ctx.beginPath();
-                ctx.moveTo(x + 15, 315);
-                ctx.lineTo(x + 15, 280);
-                ctx.lineTo(x + 4, 267);
-                ctx.moveTo(x + 15, 288);
-                ctx.lineTo(x + 29, 276);
+                ctx.moveTo(x + 15, ground - 25);
+                ctx.lineTo(x + 15, ground - 60);
+                ctx.lineTo(x + 4, ground - 73);
+                ctx.moveTo(x + 15, ground - 52);
+                ctx.lineTo(x + 29, ground - 64);
                 ctx.stroke();
               }
             }
@@ -789,8 +793,9 @@
           scoreLabel.textContent = `★ 0 / ${targetStars}`;
           statusLabel.textContent = `Nivel ${level} de ${levelCount} · junta ${targetStars} estrellas`;
           message.hidden = true;
-          playButton.textContent = "Saltar ✨";
-          hint.innerHTML = "Toca el juego o pulsa espacio<br>para saltar las roquitas.";
+          playButton.hidden = true;
+          controls.classList.add("is-playing");
+          hint.textContent = "Toca el escenario para saltar.";
           lastTime = performance.now();
           animationFrame = requestAnimationFrame(loop);
         }
@@ -808,6 +813,8 @@
 
         function finish(won) {
           running = false;
+          playButton.hidden = false;
+          controls.classList.remove("is-playing");
           const crashLines = [
             "Dura más comiéndose una mandarina que manteniendo vivo al alien",
             "Se murió, los odio a todos",
@@ -816,7 +823,7 @@
           if (won && level < levelCount) {
             const prizes = [
               "Te ganaste una mandarina y un paseo espacial exprés 🍊🚀",
-              "Te ganaste una merienda espacial exprés 🍊"
+              "Te ganaste un paseo exprés en tu nave 🚀"
             ];
             transitioning = true;
             messageTitle.textContent = `¡Nivel ${level} superado!`;
