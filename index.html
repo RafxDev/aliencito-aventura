@@ -200,14 +200,14 @@
           <span class="stars-count" id="score">★ 0 / 17</span>
         </div>
         <div class="game-frame">
-          <canvas id="game" width="720" height="450" aria-label="Toca el escenario para saltar"></canvas>
+          <canvas id="game" width="720" height="540" aria-label="Toca el recuadro del juego para saltar"></canvas>
           <div class="message" id="message">
             <h2 id="message-title">¿Le damos?</h2>
             <p id="message-text">Salta las roquitas y junta 17 estrellas.</p>
           </div>
         </div>
         <div class="controls">
-          <span class="hint" id="hint">Toca el escenario para saltar.</span>
+          <span class="hint" id="hint">Toca el recuadro del juego para saltar.</span>
           <button id="play" type="button">Jugar 🚀</button>
         </div>
       </section>
@@ -217,6 +217,7 @@
     <script>
       (() => {
         const canvas = document.querySelector("#game");
+        const gameCard = document.querySelector(".game-card");
         const ctx = canvas.getContext("2d");
         const scoreLabel = document.querySelector("#score");
         const statusLabel = document.querySelector("#status");
@@ -229,7 +230,7 @@
 
         const width = canvas.width;
         const height = canvas.height;
-        const ground = 360;
+        const ground = 420;
         const levelCount = 3;
         const targetStars = 17;
         const gravity = 1450;
@@ -795,7 +796,7 @@
           message.hidden = true;
           playButton.hidden = true;
           controls.classList.add("is-playing");
-          hint.textContent = "Toca el escenario para saltar.";
+          hint.textContent = "Toca el recuadro del juego para saltar.";
           lastTime = performance.now();
           animationFrame = requestAnimationFrame(loop);
         }
@@ -872,7 +873,9 @@
           else if (!running) start();
           else jump();
         });
-        canvas.addEventListener("pointerdown", jump);
+        gameCard.addEventListener("pointerdown", (event) => {
+          if (running && !event.target.closest("button")) jump();
+        });
         window.addEventListener("keydown", (event) => {
           if (event.code === "Space" || event.code === "ArrowUp") {
             event.preventDefault();
