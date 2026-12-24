@@ -125,7 +125,7 @@
 
       .message[hidden] { display: none; }
       .message h2 { margin: 0 0 7px; font-size: clamp(1.4rem, 6vw, 2rem); }
-      .message p { max-width: 290px; margin: 0; color: #dedbf1; font-size: 14px; }
+      .message p { max-width: 290px; margin: 0; color: #dedbf1; font-size: 14px; white-space: pre-line; }
 
       .controls {
         display: grid;
@@ -913,7 +913,7 @@
           } else if (won) {
             restartSameLevel = false;
             messageTitle.textContent = `¡Superaste los ${levelCount} niveles, dormilona!`;
-            messageText.textContent = "Fuera del juego: me importas mucho. Solo quería que lo supieras.";
+            messageText.textContent = "Fuera del juego: me importas mucho. Solo quería que lo supieras.\n🖤";
             statusLabel.textContent = "¡Juego completado!";
             playButton.textContent = "Jugar otra vez ↻";
             hint.textContent = "Fin de la aventura.";
