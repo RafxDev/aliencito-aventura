@@ -231,7 +231,7 @@
         const width = canvas.width;
         const height = canvas.height;
         const ground = 420;
-        const levelCount = 3;
+        const levelCount = 5;
         const targetStars = 17;
         const gravity = 1450;
         const jumpVelocity = -590;
@@ -271,17 +271,25 @@
             sky.addColorStop(0, "#101a3a");
             sky.addColorStop(.62, "#35496c");
             sky.addColorStop(1, "#8b7894");
-          } else {
+          } else if (level === 3) {
             sky.addColorStop(0, "#382533");
             sky.addColorStop(.58, "#9a5140");
             sky.addColorStop(1, "#d27a4b");
+          } else if (level === 4) {
+            sky.addColorStop(0, "#171342");
+            sky.addColorStop(.62, "#58378b");
+            sky.addColorStop(1, "#bd65a1");
+          } else {
+            sky.addColorStop(0, "#142c3d");
+            sky.addColorStop(.62, "#397b76");
+            sky.addColorStop(1, "#b4b77d");
           }
           ctx.fillStyle = sky;
           ctx.fillRect(0, 0, width, height);
 
           skyDots.forEach((dot) => {
             ctx.globalAlpha = level === 3 ? .25 : .45 + Math.sin(elapsed * 2 + dot.phase) * .25;
-            ctx.fillStyle = level === 3 ? "#ffc08a" : "#fff4d6";
+            ctx.fillStyle = level === 3 ? "#ffc08a" : level === 4 ? "#f3c8ff" : level === 5 ? "#e4ffd0" : "#fff4d6";
             ctx.beginPath();
             ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
             ctx.fill();
@@ -308,6 +316,31 @@
             ctx.arc(543, 96, 5, 0, Math.PI * 2);
             ctx.arc(568, 119, 7, 0, Math.PI * 2);
             ctx.fill();
+          } else if (level === 4) {
+            ctx.strokeStyle = "#f0b8ff";
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.ellipse(552, 108, 48, 13, -.2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = "#8de9e2";
+            ctx.beginPath();
+            ctx.arc(552, 108, 27, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#b18add";
+            ctx.beginPath();
+            ctx.arc(543, 100, 5, 0, Math.PI * 2);
+            ctx.arc(563, 114, 7, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (level === 5) {
+            ctx.fillStyle = "#ffedb0";
+            ctx.beginPath();
+            ctx.arc(555, 91, 27, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#b3d3a0";
+            ctx.beginPath();
+            ctx.arc(546, 83, 4, 0, Math.PI * 2);
+            ctx.arc(566, 99, 3, 0, Math.PI * 2);
+            ctx.fill();
           }
 
           if (level === 2) {
@@ -328,13 +361,15 @@
             ctx.fill();
           }
 
-          ctx.fillStyle = level === 1 ? "#554577" : level === 2 ? "#344662" : "#603a3a";
+          ctx.fillStyle = level === 1 ? "#554577" : level === 2 ? "#344662" : level === 3 ? "#603a3a" : level === 4 ? "#442d6b" : "#31544c";
           ctx.beginPath();
           ctx.moveTo(0, ground - 36);
-          if (level === 3) {
+          if (level === 3 || level === 4 || level === 5) {
             for (let x = 0; x <= width; x += 90) {
-              ctx.lineTo(x + 35, ground - 66 + Math.sin(x * .02) * 18);
-              ctx.lineTo(x + 70, ground - 44);
+              const peak = level === 3 ? 66 : level === 4 ? 82 : 57;
+              const variation = level === 5 ? 12 : 18;
+              ctx.lineTo(x + 35, ground - peak + Math.sin(x * .02) * variation);
+              ctx.lineTo(x + 70, ground - (level === 5 ? 52 : 44));
             }
           } else {
             for (let x = 0; x <= width; x += 90) {
@@ -366,7 +401,7 @@
             ctx.globalAlpha = 1;
           }
 
-          if (level === 2 || level === 3) {
+          if (level === 2 || level === 3 || level === 4 || level === 5) {
             const sceneryScroll = world * .18;
             const sceneryOffset = sceneryScroll % 94;
             const firstScenery = Math.floor(sceneryScroll / 94);
@@ -389,24 +424,59 @@
                 ctx.closePath();
                 ctx.fill();
               } else if (sceneryIndex % 2 === 0) {
-                ctx.strokeStyle = "#493235";
-                ctx.lineWidth = 7;
-                ctx.beginPath();
-                ctx.moveTo(x + 15, ground - 25);
-                ctx.lineTo(x + 15, ground - 60);
-                ctx.lineTo(x + 4, ground - 73);
-                ctx.moveTo(x + 15, ground - 52);
-                ctx.lineTo(x + 29, ground - 64);
-                ctx.stroke();
+                if (level === 3) {
+                  ctx.strokeStyle = "#493235";
+                  ctx.lineWidth = 7;
+                  ctx.beginPath();
+                  ctx.moveTo(x + 15, ground - 25);
+                  ctx.lineTo(x + 15, ground - 60);
+                  ctx.lineTo(x + 4, ground - 73);
+                  ctx.moveTo(x + 15, ground - 52);
+                  ctx.lineTo(x + 29, ground - 64);
+                  ctx.stroke();
+                } else if (level === 4) {
+                  ctx.fillStyle = "#4a3273";
+                  ctx.beginPath();
+                  ctx.ellipse(x + 15, ground - 30, 8, 24, 0, 0, Math.PI * 2);
+                  ctx.ellipse(x + 3, ground - 47, 5, 11, -.6, 0, Math.PI * 2);
+                  ctx.ellipse(x + 26, ground - 54, 6, 13, .5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.fillStyle = "#f3a9f0";
+                  ctx.beginPath();
+                  ctx.arc(x + 14, ground - 56, 3, 0, Math.PI * 2);
+                  ctx.fill();
+                } else {
+                  ctx.fillStyle = "#234b48";
+                  ctx.beginPath();
+                  ctx.moveTo(x + 15, ground - 20);
+                  ctx.lineTo(x - 2, ground - 42);
+                  ctx.lineTo(x + 5, ground - 42);
+                  ctx.lineTo(x - 5, ground - 60);
+                  ctx.lineTo(x + 12, ground - 51);
+                  ctx.lineTo(x + 15, ground - 76);
+                  ctx.lineTo(x + 20, ground - 51);
+                  ctx.lineTo(x + 36, ground - 61);
+                  ctx.lineTo(x + 26, ground - 41);
+                  ctx.lineTo(x + 34, ground - 41);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.fillStyle = "#dcf49c";
+                  ctx.globalAlpha = .65 + Math.sin(elapsed * 3 + sceneryIndex) * .3;
+                  ctx.beginPath();
+                  ctx.arc(x + 4, ground - 70, 2, 0, Math.PI * 2);
+                  ctx.arc(x + 34, ground - 64, 2, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.globalAlpha = 1;
+                }
               }
             }
           }
 
-          ctx.fillStyle = level === 1 ? "#312d52" : level === 2 ? "#1c303a" : "#302629";
+          ctx.fillStyle = level === 1 ? "#312d52" : level === 2 ? "#1c303a" : level === 3 ? "#302629" : level === 4 ? "#2d2345" : "#253b38";
           ctx.fillRect(0, ground, width, height - ground);
-          ctx.fillStyle = level === 1 ? "#7de6c3" : level === 2 ? "#8dc7ad" : "#c96c4c";
+          ctx.fillStyle = level === 1 ? "#7de6c3" : level === 2 ? "#8dc7ad" : level === 3 ? "#c96c4c" : level === 4 ? "#d28bea" : "#b9d78e";
           ctx.fillRect(0, ground, width, 5);
-          ctx.fillStyle = level === 1 ? "#71608e" : level === 2 ? "#4e6a62" : "#624044";
+          ctx.fillStyle = level === 1 ? "#71608e" : level === 2 ? "#4e6a62" : level === 3 ? "#624044" : level === 4 ? "#634b78" : "#547159";
           const offset = world % 72;
           for (let x = -offset; x < width; x += 72) {
             ctx.beginPath();
@@ -697,8 +767,8 @@
         function update(dt) {
           elapsed += dt;
           world += speed * dt;
-          const levelSpeed = 225 + (level - 1) * 34;
-          speed = Math.min(levelSpeed + 85, levelSpeed + elapsed * .6 + score * 5);
+          const levelSpeed = 225 + (level - 1) * 24;
+          speed = Math.min(levelSpeed + 75, levelSpeed + elapsed * .6 + score * 5);
 
           if (jumpY < 0 || jumpSpeed < 0) {
             jumpSpeed += gravity * dt;
@@ -783,7 +853,7 @@
           running = true;
           elapsed = 0;
           score = 0;
-          speed = 225 + (level - 1) * 34;
+          speed = 225 + (level - 1) * 24;
           world = 0;
           nextObstacle = 500;
           nextStar = 280;
@@ -824,7 +894,9 @@
           if (won && level < levelCount) {
             const prizes = [
               "Te ganaste una mandarina y un paseo espacial exprés 🍊🚀",
-              "Te ganaste un paseo exprés en tu nave 🚀"
+              "Te ganaste un paseo exprés en tu nave 🚀",
+              "Te ganaste una visita guiada por un marcianito 👽",
+              "Te ganaste un descanso bajo las luciérnagas ✨"
             ];
             transitioning = true;
             messageTitle.textContent = `¡Nivel ${level} superado!`;
@@ -840,8 +912,8 @@
             transitionTimeout = window.setTimeout(advanceLevel, 2800);
           } else if (won) {
             restartSameLevel = false;
-            messageTitle.textContent = "¡Superaste los 3 niveles, dormilona!";
-            messageText.textContent = "Te ganaste un abrazo, si aceptas 🫂";
+            messageTitle.textContent = `¡Superaste los ${levelCount} niveles, dormilona!`;
+            messageText.textContent = "Fuera del juego: me importas mucho. Solo quería que lo supieras.";
             statusLabel.textContent = "¡Juego completado!";
             playButton.textContent = "Jugar otra vez ↻";
             hint.textContent = "Fin de la aventura.";
